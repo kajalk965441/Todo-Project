@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GraphQL Todo API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        textarea { width: 100%; height: 200px; margin: 10px 0; }
+        button { padding: 10px 20px; background: #007cba; color: white; border: none; cursor: pointer; }
+        .result { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GraphQL Todo API</h1>
+        <p>Use the form below to test GraphQL queries and mutations:</p>
+        
+        <h3>Sample Queries:</h3>
+        <p><strong>Get all todos:</strong></p>
+        <pre>query { todos { id title completed } }</pre>
+        
+        <p><strong>Create a todo:</strong></p>
+        <pre>mutation { createTodo(title: "My new task") { todo { id title completed } } }</pre>
+        
+        <p><strong>Toggle todo:</strong></p>
+        <pre>mutation { toggleTodo(id: 1) { todo { id title completed } } }</pre>
+        
+        <form id="graphql-form">
+            <textarea id="query" placeholder="Enter your GraphQL query here...">query { todos { id title completed } }</textarea>
+            <br>
+            <button type="submit">Execute Query</button>
+        </form>
+        
+        <div id="result" class="result" style="display:none;"></div>
+    </div>
+
+    <script>
+        document.getElementById('graphql-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const query = document.getElementById('query').value;
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                const response = await fetch('/graphql/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+                
+                const data = await response.json();
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = '<h3>Result:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = '<h3>Error:</h3><pre>' + error.message + '</pre>';
+            }
+        });
+    </script>
+</body>
+</html>
